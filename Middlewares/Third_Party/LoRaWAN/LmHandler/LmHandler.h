@@ -88,6 +88,7 @@ typedef struct LmHandlerRxParams_s
     bool LinkCheck;
     uint8_t DemodMargin;
     uint8_t NbGateways;
+		uint8_t IsConfirmed;
 }LmHandlerRxParams_t;
 
 /*!

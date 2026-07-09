@@ -40,7 +40,7 @@ extern "C" {
 /* Exported constants --------------------------------------------------------*/
 
 /* LoraWAN application configuration (Mw is configured by lorawan_conf.h) */
-#define ACTIVE_REGION                               LORAMAC_REGION_RU864
+#define ACTIVE_REGION                               LORAMAC_REGION_EU868
 
 /*!
  * LoRaWAN default endNode class port
@@ -67,9 +67,8 @@ extern "C" {
  */
 #define LORAWAN_DEFAULT_PING_SLOT_PERIODICITY       4
 
-/* USER CODE BEGIN EC */
-
-/* USER CODE END EC */
+#define CFG_SEQ_LORA_CLASS_C  (1 << 12)
+#define CFG_SEQ_LORA_SEND_ACK  (1 << 13)
 
 /* Exported macro ------------------------------------------------------------*/
 /* USER CODE BEGIN EM */

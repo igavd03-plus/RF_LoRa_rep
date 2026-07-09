@@ -51,6 +51,9 @@
 #include "lorawan_version.h"
 #include "lora_info.h"
 #include "lora_at.h"
+#include "app_lorawan.h"
+
+
 
 #if (!defined (LORAWAN_KMS) || (LORAWAN_KMS == 0))
 #else /* LORAWAN_KMS == 1 */
@@ -619,7 +622,7 @@ LmHandlerErrorStatus_t LmHandlerSend( LmHandlerAppData_t *appData, LmHandlerMsgT
         else
         {
             mcpsReq.Type = MCPS_CONFIRMED;
-            mcpsReq.Req.Confirmed.NbTrials = 8;
+            mcpsReq.Req.Confirmed.NbTrials = 1;
         }
     }
 
@@ -964,6 +967,15 @@ static void McpsIndication( McpsIndication_t *mcpsIndication, LoRaMacRxStatus_t 
         return;
     }
 
+		if (mcpsIndication->McpsIndication == MCPS_CONFIRMED)
+		{
+			RxParams.IsConfirmed = 1;
+		}
+		else
+		{
+			RxParams.IsConfirmed = 0;
+		}
+		
     RxParams.Datarate = mcpsIndication->RxDatarate;
     RxParams.Rssi = RxStatus->Rssi;
     RxParams.Snr = RxStatus->Snr;
@@ -1023,7 +1035,6 @@ static void MlmeConfirm( MlmeConfirm_t *mlmeConfirm )
             {
                 // Status is OK, node has joined the network
                 JoinParams.Status = LORAMAC_HANDLER_SUCCESS;
-                LmHandlerRequestClass(LmHandlerParams.DefaultClass);
             }
             else
             {

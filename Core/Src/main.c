@@ -20,10 +20,11 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "app_lorawan.h"
-
+#include "LmHandler.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "stm32_timer.h"
+#include "sys_app.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -43,18 +44,42 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-
+static UTIL_TIMER_Object_t JoinRetryTimer;
+static uint8_t IsLoraConnected = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 /* USER CODE BEGIN PFP */
-
+void OnJoinRetryTimerEvent();
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+void OnJoinRetryTimerEvent()
+{
+  if (IsLoraConnected == 0)
+  {
+		LmHandlerJoin(ACTIVATION_TYPE_OTAA);    
+  }
+}
 
+void Lora_StartRetryTimer(void)
+{
+  if (IsLoraConnected == 0)
+  {
+    UTIL_TIMER_Start(&JoinRetryTimer);
+  }
+}
+
+void Lora_SetConnectedStatus(uint8_t status)
+{
+  IsLoraConnected = status;
+  if (IsLoraConnected == 1)
+  {
+    UTIL_TIMER_Stop(&JoinRetryTimer);
+  }
+}
 /* USER CODE END 0 */
 
 /**
@@ -85,12 +110,17 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_LoRaWAN_Init();
-  /* USER CODE BEGIN 2 */
-
-  /* USER CODE END 2 */
-
-  /* Infinite loop */
-  /* USER CODE BEGIN WHILE */
+  
+		uint8_t devEui[8] = {0x00, 0x80, 0xE1, 0x01, 0x01, 0x01, 0x01, 0x01};
+    uint8_t joinEui[8] = {0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01};
+    uint8_t appKey[16] = {0x2B, 0x7E, 0x15, 0x16, 0x28, 0xAE, 0xD2, 0xA6, 0xAB, 0xF7, 0x15, 0x88, 0x09, 0xCF, 0x4F, 0x3C};
+    LmHandlerSetDevEUI(devEui);
+    LmHandlerSetAppEUI(joinEui);
+    LmHandlerSetAppKey(appKey);
+		
+		UTIL_TIMER_Create(&JoinRetryTimer, 15000, UTIL_TIMER_ONESHOT, OnJoinRetryTimerEvent, NULL);
+		LmHandlerJoin(ACTIVATION_TYPE_OTAA);
+		
   while (1)
   {
     /* USER CODE END WHILE */

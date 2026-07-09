@@ -30,6 +30,8 @@ extern "C" {
 /* Includes ------------------------------------------------------------------*/
 #include "LmHandler.h"
 #include "stm32_adv_trace.h"
+#include "usart.h"
+#include <stdio.h>
 
 /* USER CODE BEGIN Includes */
 
@@ -71,9 +73,15 @@ typedef enum eATEerror
 
 /* Exported macro ------------------------------------------------------------*/
 /* AT printf */
-#define AT_PRINTF(...)     do{  UTIL_ADV_TRACE_COND_FSend(VLEVEL_OFF, T_REG_OFF, TS_OFF, __VA_ARGS__);}while(0)
+#define AT_PRINTF(...)     do{  UTIL_ADV_TRACE_COND_FSend(VLEVEL_ALWAYS, T_REG_OFF, TS_OFF, __VA_ARGS__);}while(0)
 #define AT_PPRINTF(...)    do{ } while( UTIL_ADV_TRACE_OK \
                                != UTIL_ADV_TRACE_COND_FSend(VLEVEL_ALWAYS, T_REG_OFF, TS_OFF, __VA_ARGS__) ) /*Polling Mode*/
+/*#undef AT_PRINTF
+#define AT_PRINTF(...) do { \
+    char buffer[256]; \
+    snprintf(buffer, sizeof(buffer), __VA_ARGS__); \
+    HAL_UART_Transmit(&hlpuart1, (uint8_t*)buffer, strlen(buffer), HAL_MAX_DELAY); \
+} while(0) */
 
 /* AT Command strings. Commands start with AT */
 /* General commands */

@@ -96,12 +96,12 @@ extern "C" {
  * end-device IEEE EUI (big endian)
  */
 #define LORAWAN_DEVICE_EUI                                 { 0x00, 0x80, 0xE1, 0x01, 0x01, 0x01, 0x01, 0x01 }
-
+// 0080E10101010101
 /*!
  * App/Join server IEEE EUI (big endian)
  */
 #define LORAWAN_JOIN_EUI                                   { 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01 }
-
+// 0101010101010101
 /*!
  * When set to 1 DevAddr is LORAWAN_DEVICE_ADDRESS
  * When set to 0 DevAddr is automatically set with a value provided by a pseudo
@@ -118,7 +118,7 @@ extern "C" {
  * Application root key
  */
 #define LORAWAN_APP_KEY                                    2B,7E,15,16,28,AE,D2,A6,AB,F7,15,88,09,CF,4F,3C
-
+// 2B7E151628AED2A6ABF7158809CF4F3C
 /*!
  * Network root key
  */
@@ -133,7 +133,7 @@ extern "C" {
  * Application session key
  */
 #define LORAWAN_APP_S_KEY                                  2B,7E,15,16,28,AE,D2,A6,AB,F7,15,88,09,CF,4F,3C
-
+// 2B7E151628AED2A6ABF7158809CF4F3C
 /*!
  * Format commissioning keys
  */

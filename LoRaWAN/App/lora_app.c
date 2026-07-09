@@ -64,6 +64,11 @@
   * @brief  join event callback function
   * @param  joinParams status of join
   */
+static void OnClassCTask(void);
+	
+static void OnSendAckTask(void);
+
+
 static void OnJoinRequest(LmHandlerJoinParams_t *joinParams);
 
 /**
@@ -116,6 +121,25 @@ static void OnJoinTimerLedEvent(void *context);
 /**
   * @brief LoRaWAN handler Callbacks
   */
+	
+static void OnClassCTask(void)
+{
+    LmHandlerErrorStatus_t st = LmHandlerRequestClass(CLASS_C);
+    APP_LOG(TS_ON, VLEVEL_M, "Class C result = %d\r\n", st);
+}	
+	
+
+static void OnSendAckTask(void)
+{
+  LmHandlerAppData_t emptyAppData;
+  emptyAppData.Buffer = NULL;
+  emptyAppData.BufferSize = 0;
+  emptyAppData.Port = 0;
+
+  LmHandlerSend(&emptyAppData, LORAMAC_HANDLER_UNCONFIRMED_MSG, NULL, true);
+}
+
+
 static LmHandlerCallbacks_t LmHandlerCallbacks =
 {
   .GetBatteryLevel =           GetBatteryLevel,
@@ -207,6 +231,8 @@ void LoRaWAN_Init(void)
 
   UTIL_SEQ_RegTask((1 << CFG_SEQ_Task_LmHandlerProcess), UTIL_SEQ_RFU, LmHandlerProcess);
   UTIL_SEQ_RegTask((1 << CFG_SEQ_Task_Vcom), UTIL_SEQ_RFU, CMD_Process);
+	UTIL_SEQ_RegTask(CFG_SEQ_LORA_CLASS_C, 0, OnClassCTask);
+	UTIL_SEQ_RegTask(CFG_SEQ_LORA_SEND_ACK, 0, OnSendAckTask);
 
   /* Init Info table used by LmHandler*/
   LoraInfo_Init();
@@ -242,7 +268,12 @@ static void OnRxData(LmHandlerAppData_t *appData, LmHandlerRxParams_t *params)
     LED_On(LED_BLUE);
 
     UTIL_TIMER_Start(&RxLedTimer);
-
+		
+		if ((appData != NULL) && (appData->BufferSize > 0) && params->IsConfirmed == 1)
+    {
+			UTIL_SEQ_SetTask(CFG_SEQ_LORA_SEND_ACK, 0);
+    }
+		
     AT_event_receive(appData, params);
   }
   /* USER CODE END OnRxData_1 */
@@ -290,10 +321,18 @@ static void OnJoinRequest(LmHandlerJoinParams_t *joinParams)
     if (joinParams->Status == LORAMAC_HANDLER_SUCCESS)
     {
       UTIL_TIMER_Stop(&JoinLedTimer);
-
+			
       LED_Off(LED_RED1) ;
-
+			
+			extern void Lora_SetConnectedStatus(uint8_t status);
+      Lora_SetConnectedStatus(1);
+			
+			UTIL_SEQ_SetTask(CFG_SEQ_LORA_CLASS_C, 0);
     }
+		else {
+			extern void Lora_StartRetryTimer(void);
+      Lora_StartRetryTimer();
+		}
     AT_event_join(joinParams);
   }
   /* USER CODE END OnJoinRequest_1 */

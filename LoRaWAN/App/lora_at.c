@@ -65,6 +65,7 @@
 
 /* Private variables ---------------------------------------------------------*/
 static bool ClassBEnableRequest = false;
+static volatile bool txProgress = false;
 
 /*!
  * User application buffer
@@ -254,9 +255,9 @@ void AT_event_confirm(LmHandlerTxParams_t *params)
   {
     AT_PRINTF("+EVT:SEND_CONFIRMED\r\n");
   }
-  /* USER CODE BEGIN AT_event_confirm_2 */
-
-  /* USER CODE END AT_event_confirm_2 */
+	
+	txProgress = false;
+  
 }
 
 /* --------------- General commands --------------- */
@@ -702,9 +703,10 @@ ATEerror_t AT_Link_Check(const char *param)
 
 ATEerror_t AT_Send(const char *param)
 {
-  /* USER CODE BEGIN AT_Send_1 */
-
-  /* USER CODE END AT_Send_1 */
+  if (txProgress) {
+    return AT_BUSY_ERROR;           /////////
+	}
+	
   const char *buf = param;
   uint16_t bufSize = strlen(param);
   uint32_t appPort;
@@ -792,6 +794,7 @@ ATEerror_t AT_Send(const char *param)
   AppData.BufferSize = size;
   AppData.Port = appPort;
 
+	txProgress = true;                ////////
   lmhStatus = LmHandlerSend(&AppData, isTxConfirmed, &nextTxIn, false);
 
   switch (lmhStatus)
@@ -802,19 +805,26 @@ ATEerror_t AT_Send(const char *param)
     case LORAMAC_HANDLER_BUSY_ERROR:
     case LORAMAC_HANDLER_COMPLIANCE_RUNNING:
       status = (LmHandlerJoinStatus() != LORAMAC_HANDLER_SET) ? AT_NO_NET_JOINED : AT_BUSY_ERROR;
+			txProgress = false;
       break;
     case LORAMAC_HANDLER_NO_NETWORK_JOINED:
       status = AT_NO_NET_JOINED;
+			txProgress = false;
       break;
     case LORAMAC_HANDLER_DUTYCYCLE_RESTRICTED:
       status = AT_DUTYCYCLE_RESTRICTED;
+			txProgress = false;
       break;
     case LORAMAC_HANDLER_CRYPTO_ERROR:
       status = AT_CRYPTO_ERROR;
+			txProgress = false;
       break;
     case LORAMAC_HANDLER_ERROR:
+			txProgress = false;
+			break;
     default:
       status = AT_ERROR;
+			txProgress = false;
       break;
   }
 
@@ -834,8 +844,8 @@ ATEerror_t AT_version_get(const char *param)
   AT_PRINTF("APP_VERSION:        V%X.%X.%X\r\n",
             (uint8_t)(__LORA_APP_VERSION >> __APP_VERSION_MAIN_SHIFT),
             (uint8_t)(__LORA_APP_VERSION >> __APP_VERSION_SUB1_SHIFT),
-            (uint8_t)(__LORA_APP_VERSION >> __APP_VERSION_SUB2_SHIFT),
-			(uint8_t)(__LORA_APP_VERSION >> __APP_VERSION_SUB2_SHIFT));
+            (uint8_t)(__LORA_APP_VERSION >> __APP_VERSION_SUB2_SHIFT));
+			      //(uint8_t)(__LORA_APP_VERSION >> __APP_VERSION_SUB2_SHIFT));
   
   AT_PRINTF("SUNDRAX RF_LoRa  V%X.%X\r\n", 
 			(uint8_t)(__LORA_APP_VERSION >> __APP_VERSION_SUB1_SHIFT),
